@@ -1,6 +1,6 @@
-# Ledger CDC lakehouse
+# Payments CDC lakehouse
 
-[![ci](https://github.com/Akshatjain2003/DE_Project_2/actions/workflows/ci.yml/badge.svg)](https://github.com/Akshatjain2003/DE_Project_2/actions/workflows/ci.yml)
+[![ci](https://github.com/Akshatjain2003/payments-cdc-lakehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/Akshatjain2003/payments-cdc-lakehouse/actions/workflows/ci.yml)
 
 A live copy of a payments database in a lakehouse, **where the money adds up in every version a reader can see**, even while the pipeline is being killed.
 
