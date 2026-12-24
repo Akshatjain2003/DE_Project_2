@@ -1,0 +1,29 @@
+{
+  "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+  "tasks.max": "1",
+  "database.hostname": "postgres",
+  "database.port": "5432",
+  "database.user": "ledger",
+  "database.password": "ledger",
+  "database.dbname": "ledger",
+  "topic.prefix": "ledger",
+  "plugin.name": "pgoutput",
+  "publication.name": "ledger_pub",
+  "publication.autocreate.mode": "disabled",
+  "slot.name": "ledger_slot",
+  "table.include.list": "public.customers,public.accounts,public.transfers",
+  "snapshot.mode": "initial",
+  "tombstones.on.delete": "false",
+
+  "provide.transaction.metadata": "true",
+  "notification.enabled.channels": "sink",
+  "notification.sink.topic.name": "ledger.notifications",
+
+  "column.mask.hash.v2.SHA-256.with.salt.local-demo-salt": "public.customers.full_name,public.customers.email",
+
+  "topic.creation.default.replication.factor": "1",
+  "topic.creation.default.partitions": "3",
+  "topic.creation.groups": "ordered",
+  "topic.creation.ordered.include": "ledger\\.(transaction|notifications)",
+  "topic.creation.ordered.partitions": "1"
+}

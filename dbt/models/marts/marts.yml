@@ -1,0 +1,83 @@
+version: 2
+models:
+  - name: dim_customers
+    description: Customer versions (SCD type 2).
+    columns:
+      - {name: customer_version_id, data_type: string, data_tests: [unique, not_null]}
+      - {name: customer_id, data_type: bigint, data_tests: [not_null]}
+      - {name: city, data_type: string}
+      - name: risk_tier
+        data_type: string
+        data_tests:
+          - accepted_values: {arguments: {values: [low, medium, high]}}
+      - {name: valid_from_lsn, data_type: bigint}
+      - {name: valid_to_lsn, data_type: bigint}
+      - {name: valid_from, data_type: timestamp}
+      - {name: valid_to, data_type: timestamp}
+      - {name: is_current, data_type: boolean}
+
+  - name: fct_transfers
+    description: One row per payment, with the payer's risk tier at the time of the payment.
+    columns:
+      - {name: transfer_id, data_type: bigint, data_tests: [unique, not_null]}
+      - {name: from_account_id, data_type: bigint}
+      - {name: to_account_id, data_type: bigint}
+      - {name: amount_paise, data_type: bigint}
+      - name: status
+        data_type: string
+        data_tests:
+          - accepted_values: {arguments: {values: [settled, reversed]}}
+      - {name: created_at, data_type: timestamp}
+      - {name: transfer_date, data_type: date}
+      - {name: payer_customer_id, data_type: bigint}
+      - {name: payer_version_id, data_type: string}
+      - {name: payer_risk_tier, data_type: string}
+      - {name: payer_city, data_type: string}
+
+  - name: fct_account_balances
+    description: Reported balance and the balance recomputed from payments.
+    columns:
+      - {name: account_id, data_type: bigint, data_tests: [unique, not_null]}
+      - {name: customer_id, data_type: bigint}
+      - {name: opening_balance_paise, data_type: bigint}
+      - {name: balance_paise, data_type: bigint}
+      - {name: recomputed_balance_paise, data_type: bigint}
+      - {name: settled_transfers, data_type: bigint}
+
+  - name: agg_daily_risk
+    description: Daily payment volume and reversal rate by the payer's risk tier.
+    columns:
+      - {name: transfer_date, data_type: date}
+      - {name: payer_risk_tier, data_type: string}
+      - {name: transfers, data_type: bigint}
+      - {name: reversed_transfers, data_type: bigint}
+      - {name: settled_paise, data_type: bigint}
+      - {name: reversal_rate, data_type: double}
+
+unit_tests:
+  - name: payment_uses_the_tier_of_its_own_time
+    description: The payer moves from low to high at position 200. A payment keeps the tier it was made under.
+    model: fct_transfers
+    given:
+      # dbt needs SQL rows here because staging models are ephemeral
+      - input: ref('stg_transfers')
+        format: sql
+        rows: |
+          select transfer_id, from_account_id, 8L as to_account_id, 50L as amount_paise, 'settled' as status,
+                 timestamp'2026-12-01' as created_at, created_commit_lsn
+          from values (1L, 7L, 199L), (2L, 7L, 200L), (3L, 9L, 300L)
+               as t(transfer_id, from_account_id, created_commit_lsn)
+      - input: ref('stg_accounts')
+        format: sql
+        rows: |
+          select * from values (7L, 70L), (9L, 90L) as t(account_id, customer_id)
+      - input: ref('dim_customers')
+        rows:
+          - {customer_version_id: 70-100, customer_id: 70, risk_tier: low, valid_from_lsn: 100, valid_to_lsn: 200}
+          - {customer_version_id: 70-200, customer_id: 70, risk_tier: high, valid_from_lsn: 200, valid_to_lsn: null}
+          - {customer_version_id: 90-100, customer_id: 90, risk_tier: low, valid_from_lsn: 100, valid_to_lsn: 250}
+    expect:
+      rows:
+        - {transfer_id: 1, payer_risk_tier: low}
+        - {transfer_id: 2, payer_risk_tier: high}
+        - {transfer_id: 3, payer_risk_tier: unknown}

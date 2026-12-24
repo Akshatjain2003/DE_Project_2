@@ -1,0 +1,9 @@
+version: 2
+sources:
+  - name: silver
+    description: Written by the pipeline. Always read through the `published` macro, never directly.
+    schema: silver
+    tables:
+      - name: accounts
+      - name: transfers
+      - name: customers_history

@@ -1,0 +1,10 @@
+table: customers
+key: customer_id
+history: true          # keep every version (SCD type 2)
+columns:
+  customer_id: {type: bigint, required: true}
+  full_name:   {type: string, required: true, pii: true}   # hashed by the connector
+  email:       {type: string, required: true, pii: true}   # hashed by the connector
+  city:        {type: string, required: true}
+  risk_tier:   {type: string, required: true}
+  updated_at:  {type: timestamp, required: true}

@@ -1,0 +1,10 @@
+table: transfers
+key: transfer_id
+columns:
+  transfer_id:     {type: bigint, required: true}
+  from_account_id: {type: bigint, required: true}
+  to_account_id:   {type: bigint, required: true}
+  amount_paise:    {type: bigint, required: true}
+  status:          {type: string, required: true}
+  created_at:      {type: timestamp, required: true}
+  updated_at:      {type: timestamp, required: true}

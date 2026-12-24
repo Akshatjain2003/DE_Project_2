@@ -1,0 +1,9 @@
+table: accounts
+key: account_id
+columns:
+  account_id:            {type: bigint, required: true}
+  customer_id:           {type: bigint, required: true}
+  status:                {type: string, required: true}
+  opening_balance_paise: {type: bigint, required: true}
+  balance_paise:         {type: bigint, required: true}
+  updated_at:            {type: timestamp, required: true}

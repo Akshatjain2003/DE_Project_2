@@ -1,0 +1,9 @@
+ledger:
+  target: local
+  outputs:
+    local:
+      type: spark
+      method: session   # runs inside the pipeline's own Spark session (see src/ledger_cdc/gold.py)
+      host: NA
+      schema: gold
+      threads: 1

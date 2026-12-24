@@ -1,0 +1,16 @@
+name: ledger
+version: "1.0.0"
+profile: ledger
+model-paths: [models]
+macro-paths: [macros]
+test-paths: [tests]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  ledger:
+    staging:
+      +materialized: ephemeral
+    marts:
+      +materialized: table
+      +file_format: iceberg
+      +contract: {enforced: true}
