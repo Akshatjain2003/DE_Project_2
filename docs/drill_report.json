@@ -1,16 +1,16 @@
 {
   "source_transactions": {
-    "payment": 55920,
-    "customer change": 3712,
-    "reversal": 2460,
-    "salary run": 647
+    "payment": 54471,
+    "customer change": 3601,
+    "reversal": 2411,
+    "salary run": 628
   },
   "stream": {
-    "change_events": 311173,
-    "duplicate_events": 1347,
-    "transactions": 62559,
-    "transactions_split_across_batches": 2,
-    "transactions_overlapping_another": 21082
+    "change_events": 303262,
+    "duplicate_events": 1886,
+    "transactions": 60943,
+    "transactions_split_across_batches": 6,
+    "transactions_overlapping_another": 19988
   },
   "pipeline_deaths": [
     "after_bronze_commit",
@@ -27,18 +27,18 @@
     "accounts.branch_code"
   ],
   "publications": {
-    "count": 17,
+    "count": 18,
     "with_wrong_totals": 0,
     "with_wrong_accounts": 0,
     "that_held_transactions_back": 0,
-    "lag_seconds_median": 20.9,
-    "lag_seconds_max": 65.4
+    "lag_seconds_median": 19.8,
+    "lag_seconds_max": 58.5
   },
   "same_batches_without_the_cut": {
-    "count": 21,
-    "with_wrong_books": 2,
-    "largest_total_error_paise": 54747,
-    "most_accounts_wrong": 80
+    "count": 22,
+    "with_wrong_books": 1,
+    "largest_total_error_paise": 959067,
+    "most_accounts_wrong": 7
   },
   "compared_with_postgres": {
     "tables": {
@@ -49,24 +49,24 @@
         "extra_or_different": 0
       },
       "customers": {
-        "source_rows": 1801,
-        "lake_rows": 1801,
+        "source_rows": 1808,
+        "lake_rows": 1808,
         "missing_or_different": 0,
         "extra_or_different": 0
       },
       "transfers": {
-        "source_rows": 120620,
-        "lake_rows": 120620,
+        "source_rows": 117271,
+        "lake_rows": 117271,
         "missing_or_different": 0,
         "extra_or_different": 0
       }
     },
     "customer_history": {
-      "source_versions": 5534,
-      "lake_versions": 5534,
+      "source_versions": 5437,
+      "lake_versions": 5437,
       "missing_or_different": 0,
       "extra_or_different": 0
     }
   },
-  "bronze_rows": 440723
+  "bronze_rows": 429862
 }

@@ -12,3 +12,5 @@ dbt/logs/
 dbt/.user.yml
 logs/
 *.log
+*.egg-info/
+artifacts/
