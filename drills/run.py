@@ -4,7 +4,8 @@
     python drills/run.py --quick    # the shorter version CI runs
 
 During the run the pipeline is killed at its four worst moments, Kafka Connect is killed, Kafka is
-restarted and a column is added to a source table. Afterwards every version readers were ever
+restarted and a column is added to a source table. Batches are kept small, so that they often end in
+the middle of a payment. Afterwards every version readers were ever
 given is opened again and audited, and the final state is compared with Postgres row by row.
 """
 
@@ -19,12 +20,16 @@ import time
 
 import psycopg
 
-from ledger_cdc import cli, config, connector, gold, verify, workload
-from ledger_cdc.spark import get_spark
-from ledger_cdc.tables import BRONZE, DRIFT
-
 # Where the pipeline is killed, and how many times that line is reached in one batch.
 CRASHES = {"after_bronze_commit": 1, "between_merges": 3, "before_publish": 1, "before_bronze_commit": 1}
+
+
+# Small batches keep the pipeline a little behind, so batches keep ending in the middle of payments.
+os.environ.setdefault("LEDGER_MAX_BATCH", "12000")
+
+from ledger_cdc import cli, config, connector, gold, verify, workload  # noqa: E402
+from ledger_cdc.spark import get_spark  # noqa: E402
+from ledger_cdc.tables import BRONZE, DRIFT  # noqa: E402
 
 
 def log(message: str) -> None:
@@ -117,6 +122,7 @@ def summarise(spark, counts, exits) -> dict:
             "with_wrong_totals": sum(p["total_off_by_paise"] != 0 for p in published),
             "with_wrong_accounts": sum(p["accounts_wrong"] > 0 for p in published),
             "that_held_transactions_back": sum(p["held_back"] > 0 for p in published),
+            "most_transactions_held_back": max(p["held_back"] for p in published),
             "lag_seconds_median": round(statistics.median(steady), 1),
             "lag_seconds_max": round(steady[-1], 1),
         },

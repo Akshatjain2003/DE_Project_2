@@ -26,7 +26,7 @@ def sync(spark, seconds: float | None, interval: float) -> None:
         time.sleep(max(0.0, interval - (time.monotonic() - started)))
 
 
-def catch_up(spark, timeout: float = 300) -> None:
+def catch_up(spark, timeout: float = 900) -> None:
     """Sync until everything committed in Postgres before this call is published."""
     target = workload.mark_end()
     deadline = time.monotonic() + timeout

@@ -17,6 +17,9 @@ CATALOG_USER = os.getenv("LEDGER_CATALOG_USER", "ledger")
 CATALOG_PASSWORD = os.getenv("LEDGER_CATALOG_PASSWORD", "ledger")
 WAREHOUSE = os.getenv("LEDGER_WAREHOUSE", str(ROOT / "lake" / "warehouse"))
 
+# Most messages to take in one batch, so that the backlog after an outage does not arrive all at once.
+MAX_BATCH = int(os.getenv("LEDGER_MAX_BATCH", "200000"))
+
 TOPIC_PREFIX = "ledger"
 TRANSACTION_TOPIC = f"{TOPIC_PREFIX}.transaction"
 NOTIFICATION_TOPIC = f"{TOPIC_PREFIX}.notifications"

@@ -6,6 +6,7 @@ There is no moment at which a crash can leave one without the other.
 """
 
 import json
+import math
 
 from confluent_kafka import Consumer, TopicPartition
 from pyspark.sql import DataFrame, SparkSession
@@ -59,6 +60,21 @@ def latest_offsets() -> Offsets:
         consumer.close()
 
 
+def limit(start: Offsets, end: Offsets, most: int) -> Offsets:
+    """Shorten a batch to about `most` messages, taking the same share of each partition's backlog.
+
+    This is what Spark's `maxOffsetsPerTrigger` does. It cuts through the middle of transactions,
+    because partitions do not stop at the same point in time. The consistent cut deals with that.
+    """
+    backlog = sum(end[t][p] - start[t][p] for t in end for p in end[t])
+    if backlog <= most:
+        return end
+    return {
+        t: {p: start[t][p] + math.ceil((stop - start[t][p]) * most / backlog) for p, stop in parts.items()}
+        for t, parts in end.items()
+    }
+
+
 def parse(messages: DataFrame, batch_id: int) -> DataFrame:
     """Lift the few fields the pipeline needs out of the Debezium envelope; keep the rest as JSON."""
     value = F.col("value").cast("string")
@@ -93,13 +109,14 @@ def append(rows: DataFrame, batch_id: int, offsets: Offsets) -> None:
 
 
 def ingest(spark: SparkSession) -> int | None:
-    """Append everything new in Kafka as one batch. Returns the batch id, or None if nothing is new."""
+    """Append what is new in Kafka as one batch. Returns the batch id, or None if nothing is new."""
     done, last_batch = committed_state(spark)
     end = latest_offsets()
     start = {t: {p: done.get(t, {}).get(p, 0) for p in parts} for t, parts in end.items()}
     if start == end:
         return None
 
+    end = limit(start, end, config.MAX_BATCH)
     batch_id = last_batch + 1
     messages = (
         spark.read.format("kafka")

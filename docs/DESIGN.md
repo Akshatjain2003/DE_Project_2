@@ -14,6 +14,8 @@ Debezium can publish a marker when a transaction ends, with the number of change
 
 **Why not wait a few seconds?** A delay makes the fault rarer and does not remove it. Counting is exact.
 
+**When does it matter?** Mostly when the pipeline is behind: after an outage, or whenever batches have a size limit (`LEDGER_MAX_BATCH`, like Spark's `maxOffsetsPerTrigger`). Each partition then stops at a different point in time. When everything is level, Debezium's messages arrive in short bursts and most batches happen to end cleanly, which is why this fault passes normal testing and shows up on a bad day. The drill keeps batches small to provoke it.
+
 **The price.** One missing message stops publication. That is deliberate. Readers keep a slightly old, correct version, and `held_back` in `control.publications` shows that something is stuck.
 
 ## 2. Exactly-once without a streaming checkpoint

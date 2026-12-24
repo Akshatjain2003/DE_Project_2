@@ -18,14 +18,16 @@ This pipeline publishes a transaction only when all of it has arrived, and publi
 
 | Result of the [latest full run](docs/drill_report.json) | |
 |---|---|
-| Transactions captured | 60,943 (303,262 change events) |
-| Transactions that overlapped another one | 19,988 |
-| Duplicate events sent by Kafka Connect after its crash | 1,886 |
-| Published versions where the books did not balance | **0 of 18** |
-| The same batches, merged as they arrived | 1 of 22 wrong, up to 7 accounts at once |
-| Final state compared with Postgres | 121,079 rows, 0 differences |
-| Customer history compared with a trigger log in Postgres | 5,437 versions, 0 differences |
-| Delay from commit to published, median | 20 s, on 4 cores shared with the database, Kafka and the workload |
+| Transactions captured | 55,514 (277,016 change events) |
+| Transactions that arrived in pieces, in different batches | 2,519 |
+| Transactions that overlapped another one | 17,951 |
+| Duplicate events received | 3,700 |
+| Published versions where the books did not balance | **0 of 28** |
+| The same batches, merged as they arrived | 30 of 34 wrong, up to 817 accounts at once |
+| Final state compared with Postgres | 110,033 rows, 0 differences |
+| Customer history compared with a trigger log in Postgres | 5,145 versions, 0 differences |
+
+The drill keeps batches small on purpose, so the pipeline runs behind and batches keep ending in the middle of payments. Up to 1,508 transactions were held back at once. When the pipeline keeps up, few batches are torn (1 of 22 in an earlier run) and a payment is published about 20 seconds after it commits, on 4 cores shared with Postgres, Kafka and the workload.
 
 The data is synthetic. The failures are real: containers and processes are killed with `SIGKILL`. CI runs a shorter drill on every push.
 

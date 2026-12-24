@@ -192,6 +192,14 @@ def test_offsets_live_in_the_table(spark, bank):
     assert bronze.committed_state(spark) == (expected, 1)
 
 
+def test_a_large_backlog_is_taken_in_equal_shares():
+    start = {"a": {"0": 100, "1": 0}, "b": {"0": 50}}
+    end = {"a": {"0": 1100, "1": 0}, "b": {"0": 3050}}
+    assert bronze.limit(start, end, 5000) == end
+    assert bronze.limit(start, end, 400) == {"a": {"0": 200, "1": 0}, "b": {"0": 350}}
+    assert bronze.limit(end, end, 1) == end
+
+
 def test_offsets_survive_maintenance(spark, bank):
     for i in range(5):
         bank.land(bank.change("u", "customers", customer(1, "Delhi"), 199 + 10 * i, 10 + i),
